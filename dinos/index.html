@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El nido de los dinos</title>
+<meta name="claude:search" content="Juego de dinosaurios para niños muy pequeños, con dibujos de colores y voz en español. Se toca un huevo hasta que se rompe, nace una cría y se le da la comida en la que está pensando. Al reunir cinco dinosaurios hay una fiesta con volcán y confeti. Toddler dinosaur egg hatching and feeding game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a2352;--b:max(14px,env(safe-area-inset-bottom,0px));--t:max(14px,env(safe-area-inset-top,0px));
+  --food:min(27vw,20vh,170px);--d:min(64vw,56vh,560px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#ffb26b}
+body{color:var(--ink);font:800 24px/1.05 "Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:5px solid #fff;outline-offset:2px;border-radius:24px}
+svg{display:block;width:100%;height:100%;overflow:visible}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0}
+#volcano{cursor:pointer}
+h1{position:fixed;top:calc(var(--t) + 4px);left:0;right:0;margin:0;padding:0 76px;text-align:center;font-size:clamp(34px,8.600vmin,78px);color:#fff;
+  -webkit-text-stroke:10px var(--ink);paint-order:stroke fill;pointer-events:none;transition:opacity .4s;text-wrap:balance}
+.off{opacity:0}
+#mute{position:fixed;z-index:9;top:var(--t);right:max(14px,env(safe-area-inset-right,0px));width:56px;height:56px;padding:11px;background:#fff;border-radius:20px}
+#stage{position:fixed;z-index:4;left:50%;width:var(--d);height:calc(var(--d)*.867);margin-left:calc(var(--d)/-2);bottom:calc(var(--b) + var(--food) + 10px)}
+#stage>button{position:absolute;inset:0}
+.dino{transform-origin:50% 96%}
+#egg svg{transform-origin:50% 92%}
+#bubble{position:absolute;left:90%;top:-21%;width:32%;aspect-ratio:1;background:#fff;border-radius:50%;padding:5.500%;pointer-events:none}
+#bubble::before,#bubble::after{content:"";position:absolute;background:#fff;border-radius:50%;width:20%;height:20%;left:1%;bottom:-3%}
+#bubble::after{width:11%;height:11%;left:-5%;bottom:-13%}
+#hand{position:absolute;left:52%;top:58%;width:26%;height:30%;pointer-events:none;animation:tap 1s infinite}
+@keyframes tap{50%{transform:translate(-14%,-16%) scale(.88)}}
+#tray{position:fixed;z-index:5;left:0;right:0;bottom:var(--b);height:var(--food);display:flex;justify-content:center;gap:min(5vw,34px)}
+#tray button{width:var(--food);height:var(--food);padding:calc(var(--food)*.12);background:#fff;border-radius:30%;box-shadow:inset 0 -7px 0 #f0dcc4}
+#tray button.held{z-index:8;background:none;box-shadow:none}
+#tray button.hint{animation:hint .8s infinite}
+@keyframes hint{50%{transform:scale(1.13) rotate(4deg)}}
+#friends button{position:fixed;z-index:3;transition:left .8s,bottom .8s,width .8s,height .8s;transform:translateX(-50%)}
+#again{position:fixed;z-index:6;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fff;border-radius:34px;
+  padding:10px 30px 14px 18px;font-size:clamp(24px,5vmin,36px);box-shadow:inset 0 -7px 0 #f0dcc4;white-space:nowrap}
+#again svg{width:52px;height:60px}
+.bit{position:fixed;z-index:7;left:0;top:0;border-radius:35%;pointer-events:none}
+/* vida de los dibujos */
+.head{animation:nod 2.600s ease-in-out infinite}.tail{animation:wag 1.800s ease-in-out infinite}
+@keyframes nod{50%{transform:rotate(4deg)}}@keyframes wag{50%{transform:rotate(-7deg)}}
+.eye{animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.open{opacity:0}.roar .open{opacity:1}.roar .shut{opacity:0}
+.munch .open{animation:munch .3s 6 steps(1)}.munch .shut{animation:munch .3s 6 steps(1) reverse}@keyframes munch{0%{opacity:1}50%{opacity:0}}
+.party .dino{animation:dance .7s ease-in-out infinite}.party button:nth-child(even) .dino{animation-delay:-.35s}
+@keyframes dance{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-9%)}50%{transform:rotate(7deg)}75%{transform:translateY(-9%)}}
+@media(prefers-reduced-motion:reduce){.head,.tail,.eye,.party .dino,#hand,#tray button.hint{animation:none}#tray button.hint{outline:6px solid #ff5a7a}}
+</style>
+</head>
+<body>
+<svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff8f7a"/><stop offset="1" stop-color="#ffdc8a"/></linearGradient>
+  <linearGradient id="lava" x2="0" y2="1"><stop stop-color="#ffe14d"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
+  <path d="M-900-900h3000v1900H-900z" fill="url(#sky)"/>
+  <circle cx="345" cy="215" r="78" fill="#fff0b3"/>
+  <path d="M-900 480q250-130 500-20t480-40 420 10 420-20 400 10 780-20v400H-900z" fill="#e98a86"/>
+  <g id="volcano"><path d="M420 520C520 440 560 330 590 235q80 26 160 0c30 95 80 205 190 285z" fill="#9a5583"/><path d="M750 235c30 95 80 205 190 285H770c30-90 0-200-60-277q22-2 40-8z" fill="#7d4070"/>
+   <ellipse cx="670" cy="237" rx="80" ry="19" fill="#5e2d58"/><path d="M604 241q64 26 132 0 8 48-8 74-14 18-26-6-12-22-22 22-8 52-28 22-10-20-16-46-14-24-24 4-16-20-8-70z" fill="url(#lava)"/></g>
+  <path d="M-900 540q300-70 620-20t560-30 560 20 520-20 740 20v400H-900z" fill="#58b58a"/>
+  <g id="palms"></g>
+  <path d="M-900 640q400-70 800-30t700-20 700 20 800-10v400H-900z" fill="#8fd06c"/>
+  <path d="M-900 740q500-50 900-20t700-10 700 10 700 0v300H-900z" fill="#79c25a"/>
+</svg>
+<h1 id="title">El nido de los dinos</h1>
+<div id="friends"></div>
+<div id="stage"></div>
+<div id="tray"></div>
+<button id="again" hidden></button>
+<button id="mute" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 40 40" fill="#3a2352"><path d="M4 14h8l10-8v28l-10-8H4z"/><path id="on" d="M27 13q6 7 0 14M32 8q10 12 0 24" fill="none" stroke="#3a2352" stroke-width="3.500" stroke-linecap="round"/><path id="no" d="m27 15 10 10m0-10L27 25" stroke="#e0364f" stroke-width="4" stroke-linecap="round"/></svg></button>
+<div id="live" role="status" style="position:fixed;opacity:0;pointer-events:none"></div>
+
+<script>
+'use strict';{
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ── Dibujos ── */
+const eye=(x,y,r=15)=>`<g class="eye" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.2}" cy="${y+1}" r="${r*.66}" fill="#3a2352"/><circle cx="${x+r*.42}" cy="${y-r*.3}" r="${r*.24}" fill="#fff"/></g>`;
+const mouth=(x,y,w=22)=>`<path class="shut" d="M${x-w} ${y-4}q${w} ${w*.9} ${w*2} -2" fill="none" stroke="#3a2352" stroke-width="5" stroke-linecap="round"/><g class="open"><path d="M${x-w} ${y-7}h${w*2}q-1 ${w*1.7}-${w} ${w*1.7}t-${w}-${w*1.7}z" fill="#7a1f45"/><ellipse cx="${x}" cy="${y+w*.6}" rx="${w*.5}" ry="${w*.28}" fill="#ff7f96"/></g>`;
+const cheek=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#ff6f91" opacity=".5"/>`;
+const leg=(x,y,c,w=36)=>`<path d="M${x} ${y}h${w}v${250-y-12}q0 12-12 12H${x+2}q-10 0-8-12l6-8z" fill="${c}"/><path d="M${x+w-19} 250a5 6 0 0 1 9 0zm11 0a5 6 0 0 1 8-3q-2 3-6 3z" fill="#fff" opacity=".85"/>`;
+const head=(x,y,s)=>`<g class="head" style="transform-origin:${x}px ${y}px">${s}</g>`,tail=(x,y,s)=>`<g class="tail" style="transform-origin:${x}px ${y}px">${s}</g>`;
+const spots=(c,...a)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const tri=(x,y,w,h,rot,c)=>`<path d="M${-w/2} 0L0 ${-h}L${w/2} 0z" transform="translate(${x} ${y}) rotate(${rot})" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`;
+const DINOS=[
+ {name:'Tiranosaurio',c:'#f0643c',dk:'#cf4526',food:'chuleta',f:95,art:(c,d)=>
+  tail(105,175,`<path d="M125 120Q80 170 8 160q-10 3-3 10 60 62 135 52z" fill="${c}"/>${tri(88,152,17,16,-38,d)+tri(56,163,15,14,-22,d)}`)+leg(158,195,d)+
+  `<ellipse cx="143" cy="165" rx="59" ry="62" fill="${c}"/><ellipse cx="163" cy="176" rx="36" ry="46" fill="#ffd9a0"/>`+leg(108,200,c,42)+
+  head(150,115,`${tri(112,82,20,20,-72,d)+tri(118,54,20,20,-52,d)+tri(140,34,20,20,-25,d)}<path d="M112 78q0-54 60-54h52q46 0 46 46v14q0 38-46 38h-60q-52 0-52-44z" fill="${c}"/><path d="M166 122q30-34 104-34-2 34-46 34z" fill="#ffd9a0"/><circle cx="254" cy="55" r="4" fill="${d}"/>${mouth(228,92,27)}<path class="shut" d="m210 95 5 11 7-9zm26 3 6 9 5-10z" fill="#fff"/><path class="open" d="m204 86 6 10 6-10zm32 0 6 10 6-10z" fill="#fff"/>${eye(192,62,18)+cheek(180,92)}`)+
+  `<path d="M176 146q16 12 32 6M152 152q14 18 34 16" fill="none" stroke="${d}" stroke-width="13" stroke-linecap="round"/>`},
+ {name:'Triceratops',c:'#4a9be8',dk:'#2f74c4',food:'manzana',f:150,art:(c,d)=>
+  tail(60,170,`<path d="M75 130Q35 150 8 200q-2 10 8 8 35-14 70-8z" fill="${c}"/>`)+leg(78,190,d)+leg(158,190,d)+
+  `<ellipse cx="118" cy="162" rx="82" ry="54" fill="${c}"/>${spots(d,[70,135,10],[98,122,13],[62,160,7],[92,150,7])}`+leg(48,195,c)+leg(128,195,c)+
+  head(180,150,`${[...Array(9)].map((_,i)=>{const a=(-205+i*24)*Math.PI/180;return `<circle cx="${190+66*Math.cos(a)}" cy="${112+66*Math.sin(a)}" r="13" fill="#ffc93c"/>`}).join('')}<circle cx="190" cy="112" r="66" fill="${d}"/><circle cx="190" cy="112" r="48" fill="#ff8fa8"/>
+  <path d="M186 98Q178 58 196 30q14 28 14 64zM226 96q-2-40 22-62 8 32-2 70z" fill="#fff6df"/><path d="M156 140q0-50 54-50 36 0 58 26 26 6 24 30-4 32-50 38-86 6-86-44z" fill="${c}"/><path d="M262 118q0-22 12-34 12 18 8 42z" fill="#fff6df"/>${mouth(256,155,21)+eye(214,126,17)+cheek(206,158)}`)},
+ {name:'Diplodocus',c:'#9b6be0',dk:'#7747be',food:'hoja',f:75,art:(c,d)=>
+  tail(65,175,`<path d="M85 140Q35 160 22 100q-4-12-12-4-10 104 72 112z" fill="${c}"/>`)+leg(80,195,d)+leg(152,195,d)+
+  `<path d="M165 175Q222 150 212 72" fill="none" stroke="${c}" stroke-width="46" stroke-linecap="round"/><ellipse cx="122" cy="172" rx="76" ry="48" fill="${c}"/><path d="M62 192q60 32 124-6-20 34-64 34-40 0-60-28z" fill="#e3ccff"/>${spots(d,[88,145,11],[116,136,8],[140,150,12],[196,132,8],[206,104,6],[70,166,6])}`+leg(50,200,c)+leg(122,200,c)+
+  head(208,90,`<path d="M180 52q2-40 46-40 24 0 38 20 30 4 28 28-4 30-50 32-62 2-62-40z" fill="${c}"/><circle cx="274" cy="42" r="3.500" fill="${d}"/>${mouth(256,64,20)+eye(220,42,17)+cheek(214,72)}`)},
+ {name:'Estegosaurio',c:'#f5b82e',dk:'#d68f12',food:'uvas',f:120,art:(c,d)=>
+  tail(65,180,`${tri(24,172,14,30,-40,'#fff6df')+tri(44,166,14,30,-24,'#fff6df')}<path d="M85 140Q50 170 10 172q-8 4-2 12 36 26 84 26z" fill="${c}"/>`)+leg(82,195,d)+leg(160,195,d)+
+  [[58,142,-48,40],[84,116,-26,54],[120,102,-4,62],[158,108,18,52],[188,130,38,36]].map(([x,y,r,h])=>`<path d="M0 8Q${-h*.5}-${h*.4} 0-${h}Q${h*.5}-${h*.4} 0 8z" transform="translate(${x} ${y}) rotate(${r})" fill="#ef5b7c"/>`).join('')+
+  `<path d="M42 185q4-86 80-88 74 2 92 86-10 44-92 42-76 0-80-40z" fill="${c}"/>${spots(d,[92,150,9],[124,136,12],[150,158,8],[78,176,7])}`+leg(52,200,c)+leg(132,200,c)+
+  head(195,175,`<path d="M182 168q0-46 48-46 26 0 40 22 24 6 22 28-4 32-48 34-62 2-62-38z" fill="${c}"/><circle cx="276" cy="154" r="3.500" fill="${d}"/>${mouth(256,177,20)+eye(224,154,17)+cheek(216,186)}`)},
+ {name:'Parasaurolofo',c:'#2fb6a8',dk:'#1b8d84',food:'platano',f:180,art:(c,d)=>
+  tail(100,175,`<path d="M125 125Q70 175 6 150q-10 2-4 10 56 70 136 58z" fill="${c}"/>`)+leg(156,195,d)+
+  `<path d="M150 150Q176 120 182 84" fill="none" stroke="${c}" stroke-width="56" stroke-linecap="round"/><ellipse cx="138" cy="166" rx="58" ry="56" fill="${c}"/><ellipse cx="158" cy="178" rx="35" ry="42" fill="#d6f7c8"/>${spots(d,[98,146,9],[116,130,7],[94,170,6])}`+leg(104,200,c,40)+
+  head(180,105,`<path d="M190 34Q140 26 92 2q-14 0-8 12 34 50 86 62z" fill="#ff8a4c"/><path d="M152 66q4-46 56-44 28 2 40 26 44 2 44 24-4 30-60 32-80 4-80-38z" fill="${c}"/><path d="M250 50q42 2 42 22-2 14-20 22-20-16-22-44z" fill="#ffd77a"/>${mouth(248,82,22)+eye(204,56,18)+cheek(194,86)}`)+
+  `<path d="M172 150q18 16 34 10" fill="none" stroke="${d}" stroke-width="14" stroke-linecap="round"/>`}];
+const dinoSvg=k=>`<svg class="dino" viewBox="0 0 300 260" aria-hidden="true"><ellipse cx="135" cy="250" rx="112" ry="9" fill="#2c6b34" opacity=".28"/>${DINOS[k].art(DINOS[k].c,DINOS[k].dk)}</svg>`;
+const FOODS={
+ chuleta:['la chuleta','<path d="M14 84q-10-8 0-14 2-12 12-6l18-18 12 12-18 18q4 12-8 12-8 8-16-4z" fill="#fff3dc" stroke="#e3cfae" stroke-width="3"/><path d="M36 50Q38 12 70 12q24 4 20 30-6 32-40 30-16-4-14-22z" fill="#c9503c"/><path d="M50 44q4-20 22-20" stroke="#f09a80" stroke-width="7" fill="none" stroke-linecap="round"/>'],
+ manzana:['la manzana roja','<path d="M50 30Q26 14 14 38q-6 34 20 52 9 4 16 0 7 4 16 0 26-18 20-52-12-24-36-8z" fill="#e8324a"/><path d="M50 32q0-16 8-24" stroke="#7a4a2a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 20q8-16 28-12-6 18-28 12z" fill="#4fb25a"/><path d="M26 42q2-8 10-9" stroke="#ff9aa6" stroke-width="6" fill="none" stroke-linecap="round"/>'],
+ hoja:['la hoja verde','<path d="M12 88Q4 30 48 14q24-8 42-4 6 60-32 76-22 8-40-2z" fill="#3fae50"/><path d="M8 94Q34 60 76 24M38 66l-6-26M56 46l-3-20M40 64l28 2M58 45l22-1" stroke="#237a38" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+ uvas:['las uvas moradas','<path d="M50 26q0-12 8-20" stroke="#7a4a2a" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M56 18q10-14 28-6-8 16-28 6z" fill="#4fb25a"/>'+[[26,34],[50,32],[74,34],[38,54],[62,54],[50,75]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14.500" fill="#8a45c9"/><circle cx="${x-4}" cy="${y-5}" r="4" fill="#c99bf0"/>`).join('')],
+ platano:['el plátano amarillo','<path d="M20 12q8-6 13 2 2 46 53 54 10 4 4 12-24 18-52 2Q8 60 20 12z" fill="#ffd021"/><path d="M27 22q4 42 50 54" stroke="#e0a800" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M19 14q8-8 14-1l1 8-15 2zM84 68q12 4 5 12l-7 3z" fill="#7a4a2a"/>']};
+const foodSvg=f=>`<svg viewBox="0 0 100 100" aria-hidden="true">${FOODS[f][1]}</svg>`;
+const EGG='M150 24c46 0 78 72 78 124 0 56-34 92-78 92s-78-36-78-92c0-52 32-124 78-124z',ZIG='l22-20 20 24 22-26 22 26 22-22 20 22 28-14';
+const eggSvg=(k,n=0)=>`<svg viewBox="0 0 300 260" aria-hidden="true"><defs><clipPath id="eg"><path d="${EGG}"/></clipPath></defs><ellipse cx="150" cy="240" rx="112" ry="14" fill="#2c6b34" opacity=".28"/>
+ <g clip-path="url(#eg)"><path d="M60 0h180v260H60z" fill="#fff6e2"/>${spots(DINOS[k].c,[108,92,22],[182,70,16],[206,150,24],[140,160,18],[96,196,20],[178,216,16])}<path d="M196 20q60 110-24 224h80V20z" fill="#b98b5e" opacity=".22"/>
+ ${n>0?'<path d="M150 18l-14 34 22 14-18 30 16 14" fill="none" stroke="#3a2352" stroke-width="6" stroke-linejoin="round"/>':''}${n>1?`<path d="M66 140${ZIG}M118 142l-10 34M186 138l14 30" fill="none" stroke="#3a2352" stroke-width="6" stroke-linejoin="round"/>`:''}</g>
+ <path d="M46 214q104 34 208 0l-12 26q-92 26-184 0z" fill="#b5793f"/><path d="M52 222l40 18m-20-18 46 22m-14-18 50 18m-20-16 50 10m-14-14 46-2m-24 8 40-16" stroke="#8a5527" stroke-width="6" stroke-linecap="round"/></svg>`;
+const HAND='<svg id="hand" viewBox="0 0 60 70" aria-hidden="true"><path d="M20 6q7-6 11 2l4 24 16 3q8 3 6 12l-4 18H26L8 44q-4-8 5-9l10 5-7-28q0-4 4-6z" fill="#fff" stroke="#3a2352" stroke-width="4" stroke-linejoin="round"/></svg>';
+$('palms').innerHTML=[[60,560,1.2],[190,575,.85],[1010,565,1],[1140,560,1.35],[-150,570,1.1],[1330,570,1]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 20Q2-60 12-120h12Q14-50 13 20z" fill="#a8663c"/>${[-165,-125,-80,-40,-5].map(r=>`<path d="M0 0q50-34 96 10-50-6-96 4z" transform="translate(18 -120) rotate(${r})" fill="${r%2?'#2f9560':'#3caa70'}"/>`).join('')}</g>`).join('');
+$('again').innerHTML='<svg viewBox="62 14 176 236" aria-hidden="true">'+`<path d="${EGG}" fill="#fff6e2" stroke="#3a2352" stroke-width="10"/>${spots('#f0643c',[118,100,20],[180,150,24],[125,195,18])}</svg>¡Otra vez!`;
+
+/* ── Sonido ── */
+let sound=true,ac;try{sound=localStorage.getItem('dinos-sonido')!=='0'}catch(e){}
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+function tone(f,to,at,len,vol=.16,type='triangle',cut=0){if(!sound||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+len);let n=o;if(cut){n=ac.createBiquadFilter();n.type='lowpass';n.frequency.value=cut;o.connect(n)}n.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)}
+const roarSnd=k=>{const f=DINOS[k].f;tone(f*1.3,f*2.1,0,.16,.12,'sawtooth',900);tone(f*2.1,f*.9,.14,.5,.17,'sawtooth',800);tone(f*4.2,f*1.9,.14,.45,.08,'triangle')};
+const crackSnd=n=>{tone(1500,220,0,.06,.2,'square',2600);tone(1100,160,.07,.06,.16,'square',2200);tone(320+n*110,440+n*140,.1,.16,.13)};
+const joy=()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,i*.1,.25,.14));
+function say(t){$('live').textContent=t;if(!sound||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();u.lang='es-ES';u.rate=.9;u.pitch=1.2;u.voice=v.find(x=>x.lang==='es-ES')||v.find(x=>/^es/.test(x.lang))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function setSound(v){sound=v;$('mute').setAttribute('aria-pressed',v);$('on').style.display=v?'':'none';$('no').style.display=v?'none':'';if(!v&&window.speechSynthesis)speechSynthesis.cancel();try{localStorage.setItem('dinos-sonido',v?'1':'0')}catch(e){}}
+
+/* ── Efectos ── */
+const mid=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function burst(x,y,n,pow,cols){if(calm)n=Math.ceil(n/4);for(let i=0;i<n;i++){const b=document.createElement('i'),s=10+Math.random()*16,a=Math.random()*6.283,d=pow*(.4+Math.random()*.8),dx=Math.cos(a)*d,up=-Math.abs(Math.sin(a))*d-pow*.3;b.className='bit';b.style.cssText=`width:${s}px;height:${s}px;background:${cols[i%cols.length]}`;document.body.append(b);
+ b.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+dx*.7}px,${y+up}px) rotate(200deg)`,offset:.4,easing:'ease-in'},{transform:`translate(${x+dx*1.300}px,${y+pow*1.5}px) rotate(500deg)`,opacity:.2}],{duration:1100+Math.random()*700,easing:'ease-out'}).onfinish=()=>b.remove()}}
+const PARTY=['#f0643c','#4a9be8','#ffc93c','#9b6be0','#2fb6a8','#ffffff'],vm=()=>Math.min(innerWidth,innerHeight);
+let lavaT=0;function erupt(){if(Date.now()-lavaT<500)return;lavaT=Date.now();const r=$('volcano').getBoundingClientRect();burst(r.left+r.width*.48,Math.max(20,r.top+10),26,vm()*.3,state==='party'?PARTY:['#ff5a3c','#ffe14d','#ff9a3c']);tone(70,32,0,.9,.4,'sawtooth',260);if(!calm)$('volcano').animate([{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:110,iterations:5})}
+const TRICKS=[[{transform:'none'},{transform:'scale(1.12,.85)'},{transform:'translateY(-28%) scale(.94,1.080)'},{transform:'scale(1.08,.92)'},{transform:'none'}],[{transform:'none'},{transform:'rotate(-14deg)'},{transform:'rotate(12deg)'},{transform:'rotate(-8deg)'},{transform:'none'}],[{transform:'none'},{transform:'translateY(-14%) scaleX(-1)'},{transform:'none'}]];
+let tr=0;function trick(btn,k,name=true){const s=btn.querySelector('.dino');s.classList.remove('munch');s.classList.add('roar');setTimeout(()=>s.classList.remove('roar'),650);roarSnd(k);if(name)say(DINOS[k].name);if(!calm)s.animate(TRICKS[tr++%3],{duration:700,easing:'ease-in-out'})}
+
+/* ── Partida: huevo → cría → comida → siguiente ── */
+let state='egg',order=[0,1,2,3,4],turn=0,taps=0,busy=false,hintT=0,run=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cur=()=>order[turn];
+function idle(ms){clearTimeout(hintT);const h=$('hand');if(h)h.remove();hintT=setTimeout(()=>{if(state==='egg')$('stage').insertAdjacentHTML('beforeend',HAND);if(state==='food'){const b=document.querySelector(`#tray [data-f=${DINOS[cur()].food}]`);if(b)b.classList.add('hint');say('Dale '+FOODS[DINOS[cur()].food][0])}},ms)}
+function button(html,label,parent,fn){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-label',label);parent.append(b);
+ if(fn){let t=0;const go=()=>{if(Date.now()-t<120)return;t=Date.now();wake();fn(b)};b.addEventListener('pointerdown',go);b.addEventListener('click',e=>{if(!e.detail)go()})}return b}
+
+function egg(){state='egg';taps=0;busy=false;$('stage').innerHTML='';$('tray').innerHTML='';const b=button(eggSvg(cur()),'Huevo: tócalo para romperlo',$('stage'),knock);b.id='egg';if(!calm)b.animate([{transform:'translateY(-120vh)'},{transform:'none',offset:.7},{transform:'translateY(-6%)',offset:.83},{transform:'none'}],{duration:800,easing:'ease-in'});idle(turn?4500:900)}
+async function knock(b){if(busy||state!=='egg')return;taps++;crackSnd(taps);idle(4000);$('title').classList.add('off');const[x,y]=mid(b);
+ if(taps<3){b.innerHTML=eggSvg(cur(),taps);if(!calm)b.firstChild.animate([{transform:'rotate(0)'},{transform:'rotate(-13deg)'},{transform:'rotate(11deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}],{duration:420});burst(x,y-20,5,vm()*.1,['#fff6e2',DINOS[cur()].c]);say(['','¡Toc!','¡Toc, toc!'][taps]);return}
+ busy=true;clearTimeout(hintT);const id=run,k=cur();burst(x,y,30,vm()*.32,['#fff6e2',DINOS[k].c,'#ffffff']);$('stage').innerHTML='';const d=button(dinoSvg(k),DINOS[k].name,$('stage'),q=>{if(!q.dataset.wait)trick(q,k)});d.id='baby';d.dataset.wait=1;
+ if(!calm)d.animate([{transform:'translateY(30%) scale(.2)'},{transform:'translateY(-14%) scale(1.12)',offset:.55},{transform:'none'}],{duration:650,easing:'ease-out'});trick(d,k,false);say('¡Hola! Soy '+DINOS[k].name);
+ await wait(1900);if(id!==run)return;delete d.dataset.wait;hungry()}
+
+function hungry(){state='food';busy=false;const good=DINOS[cur()].food,others=shuffle(Object.keys(FOODS).filter(f=>f!==good)).slice(0,turn<2?1:2);
+ const b=document.createElement('div');b.id='bubble';b.innerHTML=foodSvg(good);$('stage').append(b);if(!calm)b.animate([{transform:'scale(0)'},{transform:'scale(1.15)',offset:.7},{transform:'none'}],{duration:400});
+ for(const f of shuffle([good,...others])){const t=button(foodSvg(f),FOODS[f][0],$('tray'));t.dataset.f=f;carry(t);if(!calm)t.animate([{transform:'translateY(150%)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.3,1.5,.6,1)'})}
+ say('¡Tengo hambre! Quiero '+FOODS[good][0]);idle(8000)}
+function carry(t){let id=null,x0,y0,dx=0,dy=0;const reset=()=>{id=null;t.classList.remove('held')};
+ t.addEventListener('pointerdown',e=>{if(busy||id!==null||document.querySelector('.held'))return;wake();id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=dy=0;t.setPointerCapture(id);t.classList.add('held');t.classList.remove('hint');idle(8000);tone(420,560,0,.1,.1)});
+ t.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dx=e.clientX-x0;dy=e.clientY-y0;t.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`});
+ t.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;reset();const r=$('stage').getBoundingClientRect(),near=e.clientY<r.bottom&&e.clientX>r.left-40&&e.clientX<r.right+40;if(Math.hypot(dx,dy)<18||near)offer(t,dx,dy);else back(t,dx,dy)});
+ t.addEventListener('pointercancel',e=>{if(e.pointerId===id){reset();back(t,dx,dy)}});t.addEventListener('click',e=>{if(!e.detail)offer(t,0,0)})}
+function back(t,dx,dy){t.style.transform='';t.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:350,easing:'ease-out'})}
+async function offer(t,dx,dy){if(busy||state!=='food')return;busy=true;clearTimeout(hintT);const id=run,k=cur(),good=t.dataset.f===DINOS[k].food,baby=$('baby'),art=baby.querySelector('.dino'),[mx,my]=mid(art.querySelector('.open')),r=t.getBoundingClientRect(),cx=r.left+r.width/2-dx,cy=r.top+r.height/2-dy,X=mx-cx,Y=my-cy,from=`translate(${dx}px,${dy}px)`;
+ t.style.transform='';t.classList.add('held');art.classList.add('roar');
+ await t.animate([{transform:from},{transform:`translate(${X}px,${Y}px) scale(${good?.35:.7})`}],{duration:380,easing:'ease-in-out'}).finished;if(id!==run)return;art.classList.remove('roar');
+ if(!good){t.classList.remove('held');back(t,X,Y);tone(300,180,0,.3,.14);if(!calm)art.animate([{transform:'none'},{transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'rotate(-6deg)'},{transform:'none'}],{duration:500});say('¡Uy, no! Quiero '+FOODS[DINOS[k].food][0]);await wait(500);if(id===run){busy=false;idle(5000)}return}
+ state='fed';t.style.visibility='hidden';$('bubble').remove();art.classList.add('munch');for(let i=0;i<6;i++)tone(210,120,i*.3,.1,.2,'square',700);burst(mx,my,12,vm()*.16,['#ff6f91','#ffc93c','#fff']);say('¡Ñam, ñam, ñam!');
+ [...$('tray').children].forEach(b=>{if(b!==t)b.animate([{transform:'none'},{transform:'translateY(160%)'}],{duration:350,fill:'forwards'})});
+ await wait(1900);if(id!==run)return;joy();trick(baby,k,false);say('¡Qué rico! ¡Gracias!');burst(...mid(baby),24,vm()*.3,PARTY);await wait(1300);if(id!==run)return;
+ friend(k,turn,true);turn++;$('stage').innerHTML='';$('tray').innerHTML='';if(turn<5){await wait(700);if(id===run)egg()}else party()}
+
+/* Los dinos ya criados se quedan en el valle */
+function place(){const W=innerWidth,H=innerHeight,tall=H>W,done=state==='party';[...$('friends').children].forEach((b,i)=>{let x,y,w;
+ if(done&&tall){[x,y]=[[.27,.5],[.73,.5],[.5,.34],[.26,.18],[.74,.18]][i];w=Math.min(W*.47,H*.24)}
+ else if(done){x=[.12,.31,.5,.69,.88][i];y=i%2?.36:.2;w=Math.min(W*.23,H*.5)}
+ else if(tall){x=[.14,.38,.62,.86][i];const s=$('stage').getBoundingClientRect();y=(H-s.top+Math.min(W,H)*.1)/H;w=W*.24}
+ else{x=[.11,.89,.25,.75][i];y=i<2?.2:.37;w=Math.min(W*.2,H*.32)}
+ b.style.left=x*W+'px';b.style.bottom=y*H+'px';b.style.width=w+'px';b.style.height=w*.867+'px'})}
+function friend(k,i,fly){const b=button(dinoSvg(k),DINOS[k].name,$('friends'),q=>trick(q,k));if(fly){const r=$('stage').getBoundingClientRect();b.style.cssText=`left:${r.left+r.width/2}px;bottom:${innerHeight-r.bottom}px;width:${r.width}px;height:${r.height}px`;b.offsetWidth;}if(i<4||state==='party')place()}
+async function party(){state='party';const id=run;$('friends').classList.add('party');place();say('¡Fiesta de dinosaurios! ¡A bailar!');
+ const T=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,1047,1047];T.forEach((f,i)=>{tone(f,f,.9+i*.35,.3,.13);tone(i%2?98:131,i%2?98:131,.9+i*.35,.25,.16,'triangle')});
+ for(let i=0;i<4;i++){if(id!==run)return;erupt();if(i===2)$('again').hidden=false;await wait(1300)}}
+function fresh(){run++;order=shuffle([0,1,2,3,4]);turn=0;$('friends').innerHTML='';$('friends').className='';$('again').hidden=true;$('title').classList.remove('off');egg()}
+
+$('volcano').addEventListener('pointerdown',()=>{wake();erupt()});$('again').onclick=()=>{wake();fresh();say('¡Otro huevo! Tócalo.')};$('mute').onclick=()=>{wake();setSound(!sound)};
+addEventListener('resize',place);addEventListener('contextmenu',e=>e.preventDefault());
+/* Si llega una versión nueva a media partida, se conservan los dinos ya criados */
+function start(s){setSound(sound);fresh();if(s&&Array.isArray(s.order)&&s.turn>0&&s.turn<5){order=s.order;turn=s.turn;$('title').classList.add('off');order.slice(0,turn).forEach((k,i)=>friend(k,i));egg()}}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({order,turn}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>

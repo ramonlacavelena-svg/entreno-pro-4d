@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El laberinto del osito</title>
+<meta name="claude:search" content="Juego de laberinto 3D en primera persona para niños pequeños, con aspecto de bloques de juguete. Se camina con WASD o flechas, se mira con el ratón o el dedo, se recogen estrellas y se busca al osito que espera junto al arcoíris. Tiene minimapa que se va descubriendo, cronómetro, camino de ayuda y pantalla de victoria. First-person low-poly toy maze game for kids.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#23305e;--red:#f0505a;--yellow:#ffc42e;--blue:#2f7de8;--paper:#fff;
+  --t:max(14px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px));
+  --l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd3f7}
+body{color:var(--ink);font:600 17px/1.35 "Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:18px;background:var(--paper);touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2{margin:0;font-weight:800;line-height:1.02;text-wrap:balance}
+p{margin:0}
+
+/* marcador */
+#hud{position:fixed;inset:0;pointer-events:none}
+#stars{position:absolute;top:var(--t);left:var(--l);display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 200px);
+  background:var(--paper);border-radius:22px;padding:8px 12px}
+#stars svg{width:34px;height:34px}
+.star{fill:#dfe5f2;stroke:#c3cce0;stroke-width:1.5;stroke-linejoin:round}
+.star.on{fill:var(--yellow);stroke:#e59a00}
+svg.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.7) rotate(18deg)}}
+#side{position:absolute;top:var(--t);right:var(--r);background:var(--paper);border-radius:24px;padding:9px;text-align:center}
+#map{display:block;width:clamp(116px,21vmin,190px);aspect-ratio:1;border-radius:16px}
+#time{font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;padding-top:5px}
+#tools{position:absolute;right:var(--r);bottom:var(--b);display:flex;gap:10px;pointer-events:auto}
+#tools button{width:68px;height:68px;display:grid;place-items:center;border-radius:24px}
+#tools svg{width:40px;height:40px}
+#help{background:var(--yellow)!important}
+#stick{position:absolute;left:calc(var(--l) + 6px);bottom:calc(var(--b) + 6px);width:148px;height:148px;border-radius:50%;
+  background:#ffffffb8;border:5px solid #fff;pointer-events:auto;touch-action:none;display:none}
+#stick i{position:absolute;inset:36px;border-radius:50%;background:var(--red);box-shadow:inset 0 -7px 0 #c8343f}
+body.touch #stick{display:block}
+#msg{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:var(--paper);border-radius:22px;padding:8px 24px;
+  font-weight:800;font-size:clamp(20px,3.6vmin,32px);text-align:center;opacity:0;transition:opacity .25s;max-width:88%}
+#msg.on{opacity:1}
+
+/* pantallas */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;
+  padding:calc(var(--t) + 14px) var(--r) calc(var(--b) + 10px) var(--l);text-align:center;overflow-y:auto}
+#menu{pointer-events:none}#menu button{pointer-events:auto}
+#menu h1{font-size:clamp(36px,8.4vmin,76px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;padding:0 8px}
+.tray{background:var(--paper);border-radius:32px;padding:18px 20px;width:min(640px,100%)}
+.tray h2{font-size:clamp(24px,4.4vmin,34px);margin-bottom:12px}
+#levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#levels button{color:#fff;font-weight:800;font-size:clamp(17px,3vmin,22px);padding:12px 4px 7px;border-radius:24px}
+#levels button:nth-child(1){background:#d93c48;box-shadow:inset 0 -7px 0 #b42833}
+#levels button:nth-child(2){background:#2f74d8;box-shadow:inset 0 -7px 0 #1f58ad}
+#levels button:nth-child(3){background:#7a4fd0;box-shadow:inset 0 -7px 0 #5c36a8}
+#levels button:active,.big:active{transform:translateY(3px)}
+#levels svg{display:block;height:clamp(44px,9vmin,72px);margin:0 auto 4px}
+.how{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin-top:14px;font-size:16px}
+.how span{display:flex;align-items:center;gap:8px}
+.how svg{height:44px;flex:none}
+.touch .keys{display:none!important}.how .finger{display:none}.touch .how .finger{display:flex}
+#pause{justify-content:center;background:#23305e88}
+#win{justify-content:flex-end;pointer-events:none}#win .tray{pointer-events:auto}
+#win h2{font-size:clamp(30px,6.4vmin,50px);margin-bottom:6px}
+#winStars{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}#winStars svg{width:clamp(34px,7vmin,54px)}
+#winTime{font-size:22px;margin:4px 0 12px}
+#winTime b{font-weight:800;font-size:34px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.big{font-weight:800;font-size:22px;padding:10px 26px 14px;color:#fff;background:#d93c48;box-shadow:inset 0 -6px 0 #b42833;border-radius:24px;min-height:62px}
+.big.alt{color:var(--ink);background:#e6ecf8;box-shadow:inset 0 -6px 0 #c9d3e8}
+#fail{justify-content:center;background:#8fd3f7}
+@media(max-width:520px){#stars svg{width:26px;height:26px}#stars{max-width:calc(100% - 186px)}#tools button{width:60px;height:60px}.how{gap:6px 16px;font-size:15px}}
+@media(max-height:560px){.how svg{height:32px}.tray{padding:10px 16px}.tray h2{margin-bottom:6px}.how{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Laberinto en tres dimensiones"></canvas>
+
+<div id="hud" hidden>
+  <div id="stars" role="img"></div>
+  <div id="side"><canvas id="map" aria-label="Mapa de lo que ya has recorrido"></canvas><div id="time">0:00</div></div>
+  <div id="msg" role="status"></div>
+  <div id="stick" aria-hidden="true"><i id="knob"></i></div>
+  <div id="tools">
+    <button id="help" aria-label="Ayuda: enseñar el camino (tecla H)" title="Enseñar el camino (H)"><svg viewBox="0 0 40 40" fill="#23305e"><circle cx="7" cy="33" r="4"/><circle cx="17" cy="28" r="4"/><circle cx="21" cy="18" r="4"/><path d="m31 1 3 6.500 6 .7-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L22 8.200l6-.7z"/></svg></button>
+    <button id="sound" aria-label="Sonido (tecla M)" aria-pressed="true" title="Sonido (M)"><svg viewBox="0 0 40 40" fill="#23305e"><path d="M5 15h7l9-8v26l-9-8H5z"/><path id="waves" d="M26 13q6 7 0 14M31 8q10 12 0 24" fill="none" stroke="#23305e" stroke-width="3.500" stroke-linecap="round"/><path id="cross" d="m27 15 10 10m0-10L27 25" stroke="#d93c48" stroke-width="4" stroke-linecap="round" hidden/></svg></button>
+    <button id="stop" aria-label="Pausa (tecla Esc)" title="Pausa (Esc)"><svg viewBox="0 0 40 40" fill="#23305e"><rect x="9" y="7" width="8" height="26" rx="3"/><rect x="23" y="7" width="8" height="26" rx="3"/></svg></button>
+  </div>
+</div>
+
+<section id="menu" class="screen">
+  <h1>El laberinto del osito</h1>
+  <div class="tray">
+    <h2>¿A cuál jugamos?</h2>
+    <div id="levels"></div>
+    <div class="how">
+      <span class="keys"><svg viewBox="0 0 74 50" font-family="inherit" font-weight="800" font-size="15" text-anchor="middle" fill="#23305e"><g fill="#e6ecf8" stroke="#aebbd6" stroke-width="2"><rect x="26" y="1" width="22" height="22" rx="6"/><rect x="1" y="26" width="22" height="22" rx="6"/><rect x="26" y="26" width="22" height="22" rx="6"/><rect x="51" y="26" width="22" height="22" rx="6"/></g><text x="37" y="17">W</text><text x="12" y="42">A</text><text x="37" y="42">S</text><text x="62" y="42">D</text></svg>Caminar</span>
+      <span class="keys"><svg viewBox="0 0 50 50"><rect x="13" y="4" width="24" height="40" rx="12" fill="#e6ecf8" stroke="#aebbd6" stroke-width="2"/><path d="M25 5v15" stroke="#aebbd6" stroke-width="2"/><rect x="22.500" y="11" width="5" height="10" rx="2.500" fill="#f0505a"/><path d="m7 18-5 6 5 6M43 18l5 6-5 6" fill="none" stroke="#23305e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Mirar</span>
+      <span class="keys"><svg viewBox="0 0 74 50" fill="#23305e"><g fill="#e6ecf8" stroke="#aebbd6" stroke-width="2"><rect x="26" y="1" width="22" height="22" rx="6"/><rect x="1" y="26" width="22" height="22" rx="6"/><rect x="26" y="26" width="22" height="22" rx="6"/><rect x="51" y="26" width="22" height="22" rx="6"/></g><path d="m37 6 6 10H31zM6 37l10-6v12zM68 37l-10-6v12zM37 43l6-10H31z"/></svg>Con una mano</span>
+      <span class="finger"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="#e6ecf8" stroke="#aebbd6" stroke-width="2"/><circle cx="25" cy="18" r="11" fill="#f0505a"/></svg>Mueve la bola roja para caminar</span>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen" hidden><div class="tray"><h2>Pausa</h2><div class="row"><button class="big" id="go">Seguir jugando</button><button class="big alt" id="quit">Otro laberinto</button></div></div></section>
+<section id="win" class="screen" hidden><div class="tray"><h2>¡Lo has conseguido!</h2><div id="winStars" role="img"></div><p id="winTime"></p><div class="row"><button class="big" id="again">¡Otra vez!</button><button class="big alt" id="other">Cambiar tamaño</button></div></div></section>
+<section id="fail" class="screen" hidden><div class="tray"><h2>No se puede abrir el juego</h2><p>Este navegador no tiene activados los gráficos 3D (WebGL). Prueba con otro navegador.</p></div></section>
+
+<script src="three.min.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

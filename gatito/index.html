@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El gatito Nube</title>
-<meta name="claude:search" content="Juego de plataformas en 2D para niños, con cinco fases dibujadas en colores vivos. Una niña corre y salta con su gatito blanco Nube, que la ayuda con el doble salto y la rescata si se cae. Se recogen pececitos y se ganan disfraces para el gatito. Side-scrolling platformer game for kids with a white kitten companion.">
+<meta name="claude:search" content="Juego de plataformas en 2D para niños pequeños que se juega con un solo toque. Una niña corre sola y salta con su gatito blanco Nube, que crece hasta hacerse gigante; se viaja en delfín, en globo y sobre un arcoíris, se rescatan cinco gatitos y cada fase acaba rompiendo una piñata. One-button side-scrolling platformer for kids with a white kitten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
@@ -40,6 +40,9 @@ svg,canvas{display:block}.round svg{width:100%;height:100%}
 #wear{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 #wear button{width:60px;height:60px;border-radius:18px;background:#ffe3f0;padding:3px}#wear button[aria-pressed=true]{background:#ff9dc8}
 #wear canvas{width:54px;height:54px}#wear .locked{background:#ece8f3;cursor:default}
+#auto{font-size:16px}#wear #auto{width:auto;height:auto;min-height:48px;padding:8px 14px;border:3px solid #2b8c49;background:#e0f5e3}#wear #auto[aria-pressed=false]{background:#ece8f3;border-color:#b9b1cc}
+#card{position:fixed;left:50%;top:max(74px,11%);transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:#fff;border:6px solid #ff7fb3;border-radius:32px;padding:10px 26px 10px 12px;width:max-content;max-width:92%}#card canvas{width:clamp(80px,22vmin,160px);height:clamp(80px,22vmin,160px);background:#e3f6ff;border-radius:22px;flex:none}#card b{display:block;font-size:clamp(26px,6vmin,46px);line-height:1}#card span{font-weight:600;font-size:clamp(16px,3vmin,22px)}
+#wow{position:fixed;left:0;right:0;top:9%;text-align:center;font-size:clamp(48px,15vmin,130px);line-height:1;color:#fff;-webkit-text-stroke:16px #d92f7c;paint-order:stroke fill;pointer-events:none}
 #how{font-weight:600;font-size:16px;text-align:center;margin-top:8px}
 #win{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:var(--b) 16px;pointer-events:none}
 #win>div{pointer-events:auto;background:#fff;border-radius:34px;padding:16px 26px 20px;text-align:center;width:min(560px,100%)}
@@ -47,8 +50,8 @@ svg,canvas{display:block}.round svg{width:100%;height:100%}
 #prize{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px}#prize canvas{width:92px;height:92px}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .big{color:#fff;background:var(--pink);box-shadow:inset 0 -6px 0 #ab1c5c;border-radius:24px;font-size:24px;padding:12px 28px 16px;min-height:60px}.alt{background:#ece8f3;color:var(--ink);box-shadow:inset 0 -6px 0 #d3cce0}
-@media(max-width:560px){#levels{grid-template-columns:repeat(3,minmax(0,1fr))}#levels button{min-height:92px}#wear{gap:5px}#wear button{width:calc((100% - 25px)/6);height:auto;aspect-ratio:1}#wear canvas{width:100%;height:100%}}
-@media(max-height:520px){#levels button{min-height:76px;padding:4px}#levels b{font-size:26px}#board{padding:8px 12px}#wear{margin-top:6px}#wear button{width:46px;height:46px}#wear canvas{width:40px;height:40px}#how{display:none}#win .stars svg{width:38px!important;height:38px!important}#prize canvas{width:60px;height:60px}#win>div{padding:8px 20px 10px}}
+@media(max-width:560px){#levels{grid-template-columns:repeat(3,minmax(0,1fr))}#levels button{min-height:92px}#wear{gap:5px}#wear button{width:calc((100% - 25px)/6);height:auto;aspect-ratio:1}#wear #auto{aspect-ratio:auto;margin-top:4px}#wear canvas{width:100%;height:100%}}
+@media(max-height:520px){#levels button{min-height:76px;padding:4px}#levels b{font-size:26px}#board{padding:8px 12px}#wear{margin-top:6px}#wear button{width:46px;height:46px}#wear canvas{width:40px;height:40px}#how{display:none}#card{top:10px;padding:6px 20px 6px 8px}#win .stars svg{width:38px!important;height:38px!important}#prize canvas{width:60px;height:60px}#win>div{padding:8px 20px 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -60,6 +63,8 @@ svg,canvas{display:block}.round svg{width:100%;height:100%}
   <div id="jump" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 5 5 22h9v13h12V22h9z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>
 </div>
 <div id="msg" role="status"></div>
+<div id="wow" hidden>¡SORPRESA!</div>
+<div id="card" hidden><canvas id="cc" width="320" height="320"></canvas><div><b id="cn"></b><span id="cf"></span></div></div>
 <main id="menu"><h1 id="title">El gatito Nube</h1><div id="board"><div id="levels"></div><div id="wear" aria-label="Disfraces del gatito"></div><p id="how"></p></div></main>
 <div id="corner"><button class="round" id="home" aria-label="Volver al mapa" hidden><svg viewBox="0 0 40 40" fill="#43285e"><path d="M20 3 2 19h5v17h10V25h6v11h10V19h5z"/></svg></button><button class="round" id="mute" aria-label="Sonido"><svg viewBox="0 0 40 40" fill="#43285e"><path d="M4 14h8l10-8v28l-10-8H4z"/><path id="on" d="M27 13q6 7 0 14M32 8q10 12 0 24" fill="none" stroke="#43285e" stroke-width="3.500" stroke-linecap="round"/><path id="no" d="m27 15 10 10m0-10L27 25" stroke="#d92f7c" stroke-width="4" stroke-linecap="round"/></svg></button></div>
 <section id="win" hidden><div><h2 id="wt"></h2><div class="stars" id="ws"></div><div id="prize"><canvas id="pc" width="184" height="184"></canvas><span id="pt"></span></div><div class="row"><button class="big" id="next">Siguiente fase</button><button class="big alt" id="map">Mapa</button></div></div></section>
